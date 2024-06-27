@@ -134,7 +134,7 @@ public class HomeService {
         ConfigurationSection homeSection = fileConfiguration.getConfigurationSection(uuid + ".homes.server-" + this.plugin.getServer().getPort());
         if(homeSection != null) {
             for(String key : homeSection.getKeys(false)) {
-                String[] parts = homeSection.getString(uuid + ".homes.server-" + this.plugin.getServer().getPort() + "." + key).split(":");
+                String[] parts = homeSection.getString(key).split(":");
                 homes.add(new Home(key, new GameLocation(new Location(Bukkit.getWorld(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]), Double.parseDouble(parts[3]), Float.parseFloat(parts[4]), Float.parseFloat(parts[5])))));
             }
         }

@@ -1,20 +1,23 @@
 package de.noviamc.noviahomes.services;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import de.noviamc.noviadeveloperapi.json.Json;
 import de.noviamc.noviadeveloperapi.utils.GameLocationSerializer;
 import de.noviamc.noviahomes.NoviaHomes;
-import de.noviamc.noviahomes.file.File;
 import de.noviamc.noviahomes.models.Home;
 import de.noviamc.noviahomes.models.HomePlayer;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.io.IOException;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 public class HomeService {
 
     private final NoviaHomes plugin;
+
+    private final java.io.File file;
+
+    private final FileConfiguration configuration;
 
     private final Map<UUID, HomePlayer> homes;
 
@@ -22,6 +25,8 @@ public class HomeService {
 
     public HomeService(NoviaHomes plugin) {
         this.plugin = plugin;
+        this.file = new java.io.File("/home/storage/" + this.plugin.getServer().getPort() + "/homes", "homes.yml");
+        this.configuration = YamlConfiguration.loadConfiguration(this.file);
         this.homes = Collections.synchronizedMap(new HashMap<>());
         this.slotPrice = new HashMap<>();
         this.loadSlotPrices();
@@ -41,49 +46,50 @@ public class HomeService {
     }
 
     public void loadHomePlayer(UUID uuid) {
-        if (this.homes.containsKey(uuid)) {
+        if(this.homes.containsKey(uuid)) {
             return;
         }
-        File.Home[] jsonHomes = new Json().fromJson(this.plugin.getHomeFile(), File.Home[].class);
-        if (jsonHomes != null) {
-            for(File.Home homeFile : jsonHomes) {
-                if (homeFile.uuid == uuid) {
-                    List<Home> homes = new ArrayList<>();
-                    for (Map.Entry<String, String> map : homeFile.homes.entrySet()) {
-                        homes.add(new Home(map.getKey(), new GameLocationSerializer().getLocationFromData(map.getValue())));
-                    }
-                    this.homes.put(uuid, new HomePlayer(uuid, homeFile.boughtHomes, homes));
-                    break;
+
+        HomePlayer homePlayer = new HomePlayer(uuid, 0, new ArrayList<>());
+
+        ConfigurationSection section = this.configuration.getConfigurationSection(uuid.toString());
+        if(section != null) {
+            List<Home> homes = new ArrayList<>();
+            ConfigurationSection homeSection = this.configuration.getConfigurationSection(uuid + ".homes");
+            if(homeSection != null) {
+                for(String key : homeSection.getKeys(false)) {
+                    homes.add(new Home(key, new GameLocationSerializer().getLocationFromData(uuid + ".homes." + key)));
                 }
             }
+
+            homePlayer = new HomePlayer(uuid, section.getInt("homesBought"), homes);
         }
+        this.homes.put(uuid, homePlayer);
     }
 
     public void saveHomePlayer(UUID uuid) {
         HomePlayer homePlayer = this.getHomePlayer(uuid);
-        Map<String, String> map = new HashMap<>();
-        for (Home home : homePlayer.getHomes()) {
-            map.put(home.getName(), new GameLocationSerializer().getDataFromLocation(home.getLocation()));
+        this.configuration.set(uuid + ".homesBought", homePlayer.getBoughtHomes());
+        this.configuration.set(uuid + ".homes", null);
+        for(Home home : homePlayer.getHomes()) {
+            this.configuration.set(uuid + ".homes." + home.getName(), new GameLocationSerializer().getDataFromLocation(home.getLocation()));
         }
 
-        File.Home homeFile = new File.Home(uuid, homePlayer.getBoughtHomes(), map);
-        List<File.Home> list = new ArrayList<>(Arrays.stream(new Json().fromJson(this.plugin.getHomeFile(), File.Home[].class)).toList());
-        list.add(homeFile);
-        new Json().toJson(this.plugin.getHomeFile(), list);
+        this.saveConfiguration();
+    }
+
+    private void saveConfiguration() {
+        try {
+            this.configuration.save(this.file);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public HomePlayer getHomePlayer(UUID uuid) {
         this.loadHomePlayer(uuid);
 
-        HomePlayer homePlayer;
-        if (!this.homes.containsKey(uuid)) {
-            homePlayer = new HomePlayer(uuid, 0, new ArrayList<>());
-            this.homes.put(uuid, homePlayer);
-            return homePlayer;
-        } else {
-            homePlayer = this.homes.get(uuid);
-        }
-        return homePlayer;
+        return this.homes.get(uuid);
     }
 
     public long getPriceForLeve(int level) {

@@ -7,6 +7,7 @@ import de.noviamc.noviahomes.NoviaHomes;
 import de.noviamc.noviahomes.models.Home;
 import de.noviamc.noviahomes.models.HomePlayer;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
+import dev.triumphteam.gui.components.InteractionModifier;
 import dev.triumphteam.gui.guis.Gui;
 import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.Material;
@@ -30,7 +31,7 @@ public class HomeGUI extends Gui {
 
 
     public HomeGUI(NoviaHomes plugin, Player player, String name, UUID uuid, int page) {
-        super(3, plugin.getDeveloperAPI().getMessage().getPrefix() + "§8Homes von " + name , Set.of());
+        super(3, plugin.getDeveloperAPI().getMessage().getPrefix() + "§8Homes von " + name, Set.of());
         this.disableAllInteractions();
 
         this.plugin = plugin;

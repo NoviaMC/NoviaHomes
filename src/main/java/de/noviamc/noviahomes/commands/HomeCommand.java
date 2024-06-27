@@ -52,7 +52,7 @@ public class HomeCommand implements CommandExecutor, TabExecutor {
     private String getHelpPage() {
         String prefix = this.plugin.getDeveloperAPI().getMessage().getPrefix();
         return prefix + "§7§l⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊\n"
-                + prefix + "§b/deletehome <Name>\n"
+                + prefix + "§b/home <Name>\n"
                 + prefix + "§7§l⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊⚊";
     }
 

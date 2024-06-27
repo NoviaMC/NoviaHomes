@@ -1,0 +1,19 @@
+name: NoviaHomes
+version: '${project.version}'
+main: de.noviamc.noviahomes.NoviaHomes
+api-version: '1.20'
+
+softdepend:
+  - NoviaDeveloperAPI
+
+commands:
+  deletehome:
+    usage: ''
+    aliases:
+      - delhome
+  home:
+    usage: ''
+  homes:
+    usage: ''
+  sethome:
+    usage: ''

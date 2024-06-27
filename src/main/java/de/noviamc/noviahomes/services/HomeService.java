@@ -17,6 +17,8 @@ import java.util.*;
 
 public class HomeService {
 
+    private final NoviaHomes plugin;
+
     private final java.io.File file;
 
     private final FileConfiguration configuration;
@@ -26,6 +28,8 @@ public class HomeService {
     private final Map<Integer, Long> slotPrice;
 
     public HomeService(NoviaHomes plugin) {
+        this.plugin = plugin;
+
         this.file = new java.io.File("/home/storage/" + plugin.getServer().getPort() + "/homes", "homes.yml");
         if(this.file.exists()) {
             boolean ignored = this.file.mkdirs();
@@ -119,7 +123,7 @@ public class HomeService {
     }
 
     private List<Home> getOldHomes(UUID uuid) {
-        File oldFile = new File("/home/storage/NoviaHomes", "data_23324.yml");
+        File oldFile = new File("/home/storage/NoviaHomes", "data_" + this.plugin.getServer().getPort() + ".yml");
         FileConfiguration fileConfiguration = YamlConfiguration.loadConfiguration(oldFile);
 
         ConfigurationSection section = fileConfiguration.getConfigurationSection(uuid.toString());
@@ -127,10 +131,10 @@ public class HomeService {
             return new ArrayList<>();
         }
         List<Home> homes = new ArrayList<>();
-        ConfigurationSection homeSection = fileConfiguration.getConfigurationSection(uuid + ".homes.server-23324");
+        ConfigurationSection homeSection = fileConfiguration.getConfigurationSection(uuid + ".homes.server-" + this.plugin.getServer().getPort());
         if(homeSection != null) {
             for(String key : homeSection.getKeys(false)) {
-                String[] parts = homeSection.getString(uuid + ".homes.server-23324." + key).split(":");
+                String[] parts = homeSection.getString(uuid + ".homes.server-" + this.plugin.getServer().getPort() + "." + key).split(":");
                 homes.add(new Home(key, new GameLocation(new Location(Bukkit.getWorld(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]), Double.parseDouble(parts[3]), Float.parseFloat(parts[4]), Float.parseFloat(parts[5])))));
             }
         }
@@ -146,7 +150,7 @@ public class HomeService {
     }
 
     private int getOldHomesBought(UUID uuid) {
-        File oldFile = new File("/home/storage/NoviaHomes", "data_23324.yml");
+        File oldFile = new File("/home/storage/NoviaHomes", "data_" + this.plugin.getServer().getPort() + ".yml");
         FileConfiguration fileConfiguration = YamlConfiguration.loadConfiguration(oldFile);
 
         ConfigurationSection section = fileConfiguration.getConfigurationSection(uuid.toString());
@@ -157,7 +161,7 @@ public class HomeService {
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-            return section.getInt("homesBought-23324");
+            return section.getInt("homesBought-" + this.plugin.getServer().getPort());
         }
         return -1;
     }

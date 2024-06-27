@@ -13,8 +13,6 @@ import java.util.*;
 
 public class HomeService {
 
-    private final NoviaHomes plugin;
-
     private final java.io.File file;
 
     private final FileConfiguration configuration;
@@ -24,8 +22,19 @@ public class HomeService {
     private final Map<Integer, Long> slotPrice;
 
     public HomeService(NoviaHomes plugin) {
-        this.plugin = plugin;
-        this.file = new java.io.File("/home/storage/" + this.plugin.getServer().getPort() + "/homes", "homes.yml");
+
+        this.file = new java.io.File("/home/storage/" + plugin.getServer().getPort() + "/homes", "homes.yml");
+        if(this.file.exists()) {
+            boolean ignored = this.file.mkdirs();
+        }
+        if(this.file.exists()) {
+            try {
+                boolean ignored = this.file.createNewFile();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
         this.configuration = YamlConfiguration.loadConfiguration(this.file);
         this.homes = Collections.synchronizedMap(new HashMap<>());
         this.slotPrice = new HashMap<>();

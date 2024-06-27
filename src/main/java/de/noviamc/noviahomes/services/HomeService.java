@@ -30,7 +30,7 @@ public class HomeService {
     public HomeService(NoviaHomes plugin) {
         this.plugin = plugin;
 
-        this.file = new java.io.File("/home/storage/" + plugin.getServer().getPort() + "/homes", "homes.yml");
+        this.file = new java.io.File("/home/storage/" + this.plugin.getServer().getPort(), "homes.yml");
         if(this.file.exists()) {
             boolean ignored = this.file.mkdirs();
         }

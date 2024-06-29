@@ -83,13 +83,13 @@ public class HomeGUI extends Gui {
         if(homePlayer.getBoughtHomes() < 10 && this.player.getUniqueId() == this.uuid) {
             this.setItem(22, ItemBuilder.from(new de.noviamc.noviadeveloperapi.builder.ItemBuilder(Material.GOLD_NUGGET)
                     .displayName("§6§lHome kaufen")
-                    .lore("§7", "§7Zusätzliche Homes§8: §b" + homePlayer.getBoughtHomes() + "§8/§b" + 10, "§7Preis§8: §b" + StringUtil.moneyFormat(this.plugin.getHomeService().getPriceForLeve(homePlayer.getBoughtHomes()) + 1) + "$", "§7", "§cHome-Erweiterungen gelten nur für diesen Server!")
+                    .lore("§7", "§7Zusätzliche Homes§8: §b" + homePlayer.getBoughtHomes() + "§8/§b" + 10, "§7Preis§8: §b" + StringUtil.moneyFormat(this.plugin.getHomeService().getPriceForLevel(homePlayer.getBoughtHomes() + 1)) + "$", "§7", "§cHome-Erweiterungen gelten nur für diesen Server!")
                     .toItemStack()).asGuiItem(event -> {
                         if(homePlayer.getBoughtHomes() >= 10) {
                             this.player.sendMessage(this.plugin.getDeveloperAPI().getMessage().getPrefix() + "§7Du hast bereits die maximale Anzahl an kaufbaren Homes erreicht.");
                             this.player.closeInventory();
                         } else {
-                            long price = this.plugin.getHomeService().getPriceForLeve(homePlayer.getBoughtHomes() + 1);
+                            long price = this.plugin.getHomeService().getPriceForLevel(homePlayer.getBoughtHomes() + 1);
                             EconomyResponse economyResponse = this.plugin.getDeveloperAPI().getEconomy().withdrawPlayer(player, price);
                             if(economyResponse.type == EconomyResponse.ResponseType.SUCCESS) {
                                 homePlayer.setBoughtHomes(homePlayer.getBoughtHomes() + 1);

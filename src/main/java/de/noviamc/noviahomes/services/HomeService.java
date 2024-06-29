@@ -118,7 +118,7 @@ public class HomeService {
         return this.homes.get(uuid);
     }
 
-    public long getPriceForLeve(int level) {
+    public long getPriceForLevel(int level) {
         return this.slotPrice.getOrDefault(level, 0L);
     }
 
